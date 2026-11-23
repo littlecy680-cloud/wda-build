@@ -128,6 +128,8 @@ jobs:
           PROJ=$(ls -d WebDriverAgent.xcodeproj 2>/dev/null || true)
           test -n "$PROJ" || { echo "未找到 WebDriverAgent.xcodeproj，检查包结构"; exit 1; }
           # ios27 带带部署目标（神目 1.14 同款 MinOS 17）；主力包用 WDA 工程默认值
+          # 注意：macOS runner 是 bash 3.2，set -u 下空数组 ${DT_ARGS[@]} 会报
+          # "unbound variable"，必须用 ${DT_ARGS[@]+...} 防御式展开。
           DT='${{ matrix.deployment_target }}'
           DT_ARGS=()
           if [ -n "$DT" ]; then DT_ARGS+=(IPHONEOS_DEPLOYMENT_TARGET="$DT"); fi
@@ -140,7 +142,7 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGN_ENTITLEMENTS="" \
-            "${DT_ARGS[@]}" \
+            ${DT_ARGS[@]+"${DT_ARGS[@]}"} \
             build-for-testing
 
       - name: Collect app bundle
