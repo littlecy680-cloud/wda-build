@@ -18,12 +18,12 @@
 #     WDA 版本没换、无会话路线没换。而我们 WDA 11.2.0 + 老 Xcode 的包在 27.2.1
 #     真机上 launch 成功后进程即崩（8100 永不开）——"appium 矩阵 27 需 WDA ≥16.5"
 #     的结论只适用于标准 testmanagerd 会话路线，对本无会话+DDI 路线不成立。
-#     故 ios27 带 = WDA 11.2.0 + macos-27(Xcode 27.2) 构建，MinOS 17（27+ 专用）。
+#     故 ios27 带 = WDA 11.2.0 + xcode-27 镜像(Xcode 27.2) 构建，MinOS 17（27+ 专用）。
 #
 #   注意：一个包吃 15–27 不成立——新配方 MinOS 17 装不进 15/16（神目也是两包结构：
 #   经典包 15–18.6.2+26.3 / 新包 17.2–27）。
 #   - 全部带：WDA 11.2.0 + 剥离 + stub + 宇宙投屏品牌 + 原生零补丁
-#     （ios27 带 runner 换 macos-27 + 部署目标 17.0，其余与主力包同配方）
+#     （ios27 带 runner 换 xcode-27 + 部署目标 17.0，其余与主力包同配方）
 #   - DDI 符号级校验仅 ios15-18（26/27 是个性化 cryptex，无 DDI 镜像可挂载校验）
 #   - 分发终态：ios15-18（主力包，覆盖 15–18 与 26）+ ios27（新配方，27+）
 name: Build WebDriverAgent
@@ -56,13 +56,15 @@ jobs:
           # iOS 27 带新配方（2026-11-23 按神目 1.14 逆向配方定版）：
           #   - WDA 源码不变（11.2.0）——27 的兼容性差异在构建 SDK 不在 WDA 版本；
           #     旧"WDA 16.18.5 + Xcode 26"路线作废（16.18.5 MinOS 17 且换核心无必要）。
-          #   - runner: macos-27，构建时选最新 Xcode（需 27.x，与神目 1.14 的
-          #     DTXcode 2720 / SDK iphoneos27.2 对齐）。
+          #   - runner: xcode-27（2026-10-15 GA 的新标签，按 Xcode 版本命名——macos-27
+          #     标签不存在，用了会永远排队等 runner）。底层 macOS 27 + Xcode 27 工具链
+          #     （默认 27.0，镜像另装 27.1 / 27.2 beta），arm64-only，与神目 1.14 的
+          #     DTXcode 2720 / SDK iphoneos27.2 对齐（构建步骤会自选最新 Xcode 27.x）。
           #   - 部署目标 17.0（神目新包同款）：27+ 专用，装不进 15/16 无妨（主力包覆盖）。
           #   - 剥离/stub/签名配方与主力包完全相同：27 也是 cryptex 运行时加载 XCTest。
           - band: 'ios27'
             wda_version: '11.2.0'
-            runner: 'macos-27'
+            runner: 'xcode-27'
             deployment_target: '17.0'
             select_newest_xcode: true
             standalone_patch: false
@@ -81,7 +83,7 @@ jobs:
           node --version
 
       # ios27 带：选 runner 上最新 Xcode（需 27.x，与神目 1.14 的 Xcode 27.2 对齐）。
-      # macos-27 镜像默认 Xcode 即为 27.x，此步兜底确认并切换，缺 27 直接 fail。
+      # xcode-27 镜像含 Xcode 27.0/27.1/27.2(beta)，此步自选最新 27.x 并确认，缺 27 直接 fail。
       - name: Select newest Xcode (ios27 band requires Xcode 27+)
         if: ${{ matrix.select_newest_xcode }}
         run: |
@@ -92,7 +94,7 @@ jobs:
           sudo xcode-select -s "$XC"
           xcodebuild -version
           xcodebuild -version | head -1 | grep -qE 'Xcode (2[7-9]|[3-9][0-9])' \
-            || { echo "错误：需要 Xcode 27+ 构建 ios27 带（当前 $(xcodebuild -version | head -1)），换 macos-27 runner"; exit 1; }
+            || { echo "错误：需要 Xcode 27+ 构建 ios27 带（当前 $(xcodebuild -version | head -1)）"; exit 1; }
 
       - name: Fetch WebDriverAgent source (npm)
         run: |
