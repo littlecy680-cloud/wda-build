@@ -243,8 +243,8 @@ jobs:
           if [ "${{ matrix.band }}" = "ios27" ]; then
             MINOS=$(/usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" Payload/*.app/Info.plist 2>/dev/null || echo 0)
             MINOS_MAJOR=$(echo "$MINOS" | cut -d. -f1)
-            test "$MINOS_MAJOR" -ge 17 || { echo "错误：ios27 带部署目标未生效（MinOS=$MINOS，需 ≥17.0）"; exit 1; }
-            echo "[post] ios27 带部署目标校验通过（MinOS=$MINOS）"
+            test "$MINOS_MAJOR" -ge 17 || { echo "错误：ios27 带部署目标未生效（MinOS=${MINOS}，需 ≥17.0）"; exit 1; }
+            echo "[post] ios27 带部署目标校验通过（MinOS=${MINOS}）"
           fi
           echo "band=${{ matrix.band }} wda=$WDA_VERSION" > BUILD-INFO.txt
           zip -qry ../WDA-${{ matrix.band }}.zip .
