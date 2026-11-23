@@ -188,6 +188,9 @@ jobs:
             done
             echo "[recipe] 剥离后 Frameworks/ 内容："
             ls "$APP/Frameworks/" || true
+            # Xcode 27 构建的 app 可能完全没有 Frameworks/ 目录（不再内嵌任何框架），
+            # stub 要写进去，必须先建目录（老 Xcode 因内嵌 XCTest 目录天然存在）。
+            mkdir -p "$APP/Frameworks"
             # ---- SwiftSupport 替换（2026-11-21 真机定位的关键修复）----
             # Xcode16 的 libXCTestSwiftSupport.dylib 依赖 Testing.framework（Swift Testing，
             # iOS≤16 的 DDI 没有、又被剥离），导致 dlopen 测试包失败（Error 103 / 点开静默失败）。
